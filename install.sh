@@ -204,6 +204,7 @@ quick_update() {
   ensure_composer
 
   cd "$PANEL_DIR"
+  git config --global --add safe.directory "$PANEL_DIR" >/dev/null 2>&1 || true
   php artisan down >/dev/null 2>&1 || true
   log_info "Menarik pembaruan terbaru dari ${REPO_BRANCH}..."
   git fetch origin "$REPO_BRANCH"
