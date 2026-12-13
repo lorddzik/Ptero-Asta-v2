@@ -1,5 +1,6 @@
 import { Alert, ServerContentBlock } from '@/sdk';
 import { Slot, View, type ServerConsoleModel, type ViewProps } from '@/sdk/theme';
+import ServerExpiryBadge, { formatRemainingDuration } from '../ServerExpiryBadge';
 
 const notices = {
     maintenance: 'The node of this server is currently under maintenance and all actions are unavailable.',
@@ -8,6 +9,8 @@ const notices = {
 } satisfies Record<NonNullable<ServerConsoleModel['notice']>, string>;
 
 export default function ConsolePage({ model, active, className }: ViewProps<'page.server.console'>) {
+    const expiryInfo = model.server.expires_at ? formatRemainingDuration(model.server.expires_at, Date.now()) : null;
+
     return (
         <ServerContentBlock title={active ? 'Console' : undefined} className={className}>
             {model.notice && (
@@ -15,12 +18,22 @@ export default function ConsolePage({ model, active, className }: ViewProps<'pag
                     {notices[model.notice]}
                 </Alert>
             )}
+            {expiryInfo && expiryInfo.warning && (
+                <Alert type={expiryInfo.expired ? 'danger' : 'warning'} className='mb-4'>
+                    {expiryInfo.expired
+                        ? 'Masa aktif server telah habis. Segera perpanjang melalui Bot / Web Asta sebelum server disuspend dan dihapus permanen.'
+                        : `Masa aktif server tinggal ${expiryInfo.label}. Segera perpanjang (+30 hari) melalui Bot / Web Asta agar layanan tidak terhenti.`}
+                </Alert>
+            )}
             <Slot name='server.console.before' data={model.server} />
             <div className='grid grid-cols-4 gap-4 mb-4'>
                 <div className='hidden sm:block sm:col-span-2 lg:col-span-3 pr-4'>
-                    <h1 className='font-header font-medium text-2xl text-foreground leading-relaxed line-clamp-1'>
-                        {model.name}
-                    </h1>
+                    <div className='flex flex-wrap items-center gap-2'>
+                        <h1 className='font-header font-medium text-2xl text-foreground leading-relaxed line-clamp-1'>
+                            {model.name}
+                        </h1>
+                        <ServerExpiryBadge expiresAt={model.server.expires_at} />
+                    </div>
                     <p className='text-sm line-clamp-2'>{model.description}</p>
                 </div>
                 <div className='col-span-4 sm:col-span-2 lg:col-span-1 self-end'>

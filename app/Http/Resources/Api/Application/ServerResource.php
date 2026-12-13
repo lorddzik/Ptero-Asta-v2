@@ -75,6 +75,9 @@ class ServerResource extends ApplicationResource
             'status' => $server->status,
             // This field is deprecated, please use "status".
             'suspended' => $server->isSuspended(),
+            'expires_at' => $this->formatTimestamp($server->expires_at),
+            'suspended_reason' => $server->suspended_reason,
+            'suspend_until' => $this->formatTimestamp($server->suspend_until),
             'limits' => [
                 'memory' => $server->memory,
                 'swap' => $server->swap,

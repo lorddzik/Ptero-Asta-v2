@@ -101,6 +101,9 @@ class ServerResource extends ClientResource
             'is_installing' => ! $server->isInstalled(),
             'is_transferring' => ($server->transfer) !== null,
             'skip_scripts' => $server->skip_scripts,
+            'expires_at' => $server->expires_at?->toIso8601String(),
+            'suspended_reason' => $server->suspended_reason,
+            'suspend_until' => $server->suspend_until?->toIso8601String(),
         ];
     }
 

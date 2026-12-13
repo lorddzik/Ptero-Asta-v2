@@ -82,6 +82,8 @@ class StoreServerRequest extends ApplicationApiRequest
             'deploy.tags.*' => [$this->validateDeployTagReference(...)],
 
             'start_on_completion' => $rules['start_on_completion'],
+            'expires_at' => $rules['expires_at'],
+            'duration_days' => $rules['duration_days'],
         ];
     }
 

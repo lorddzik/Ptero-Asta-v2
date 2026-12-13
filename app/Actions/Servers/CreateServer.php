@@ -75,6 +75,8 @@ final readonly class CreateServer implements CreatesServers
             'allocation_additional' => ['sometimes', 'nullable', 'array', 'list'],
             'allocation_additional.*' => ['integer', CreateAllocations::unassigned()],
             'start_on_completion' => ['sometimes', 'boolean'],
+            'expires_at' => ['sometimes', 'nullable', 'date'],
+            'duration_days' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:3650'],
         ];
     }
 
@@ -190,6 +192,13 @@ final readonly class CreateServer implements CreatesServers
     {
         $uuid = $this->generateUniqueUuidCombo();
 
+        $expiresAt = null;
+        if ($validated->filled('expires_at')) {
+            $expiresAt = \Illuminate\Support\Carbon::parse((string) $validated['expires_at']);
+        } elseif ($validated->filled('duration_days')) {
+            $expiresAt = now()->addDays($validated->integer('duration_days'));
+        }
+
         return Server::query()->create([
             'external_id' => $validated->filled('external_id') ? $validated['external_id'] : null,
             'uuid' => $uuid,
@@ -214,6 +223,7 @@ final readonly class CreateServer implements CreatesServers
             'database_limit' => $validated['database_limit'] ?? 0,
             'allocation_limit' => $validated['allocation_limit'] ?? 0,
             'backup_limit' => $validated['backup_limit'] ?? 0,
+            'expires_at' => $expiresAt,
         ])->refresh();
     }
 

@@ -6,6 +6,9 @@ import { useLoadedServer } from './loadedServer';
 export interface ServerConflictModel {
     /** Why the server's pages are unavailable, or null while they are available. */
     readonly kind: ServerConflict | null;
+    readonly suspendedReason?: string | null;
+    readonly suspendUntil?: string | null;
+    readonly expiresAt?: string | null;
 }
 
 declare module '../registry' {
@@ -15,9 +18,18 @@ declare module '../registry' {
 }
 
 function useConflictModel(): ServerConflictModel {
-    const kind = serverConflict(useLoadedServer());
+    const server = useLoadedServer();
+    const kind = serverConflict(server);
 
-    return useMemo(() => ({ kind }), [kind]);
+    return useMemo(
+        () => ({
+            kind,
+            suspendedReason: server?.suspended_reason ?? null,
+            suspendUntil: server?.suspend_until ?? null,
+            expiresAt: server?.expires_at ?? null,
+        }),
+        [kind, server?.suspended_reason, server?.suspend_until, server?.expires_at]
+    );
 }
 
 implementViews({

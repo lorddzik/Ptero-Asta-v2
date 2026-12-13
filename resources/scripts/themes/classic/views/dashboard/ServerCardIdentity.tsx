@@ -1,6 +1,7 @@
 import { Server as ServerIcon } from 'lucide-react';
 import { cn, ListRow } from '@/sdk';
 import { Slot, type ViewProps } from '@/sdk/theme';
+import ServerExpiryBadge from '../server/ServerExpiryBadge';
 
 export default function ServerCardIdentity({ model, server, className }: ViewProps<'dashboard.serverCard.identity'>) {
     return (
@@ -11,6 +12,7 @@ export default function ServerCardIdentity({ model, server, className }: ViewPro
             <div>
                 <ListRow.Title>{model.name}</ListRow.Title>
                 {!!model.description && <ListRow.Description>{model.description}</ListRow.Description>}
+                {!!server.expires_at && <ServerExpiryBadge expiresAt={server.expires_at} compact className='mt-1' />}
             </div>
             <Slot name='dashboard.serverRow.name.after' data={server} />
         </div>

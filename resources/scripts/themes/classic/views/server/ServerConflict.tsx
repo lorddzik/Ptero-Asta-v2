@@ -34,7 +34,25 @@ export default function ServerConflict({ model, className }: ViewProps<'server.c
         return null;
     }
 
-    const { title, image, message } = notices[model.kind];
+    let { title, image, message } = notices[model.kind];
+    if (model.kind === 'suspended' && model.suspendedReason) {
+        const untilLabel = model.suspendUntil ? new Date(model.suspendUntil).toLocaleString('id-ID') : null;
+        if (model.suspendedReason === 'expired') {
+            title = 'Masa Aktif Server Habis';
+            message =
+                'Server otomatis disuspend karena masa aktif 30 hari telah berakhir. Segera perpanjang melalui Bot / Web Asta dalam 3 hari sebelum server terhapus permanen.';
+        } else if (model.suspendedReason === 'cpu_sp1') {
+            title = 'Server Disuspend (SP1 Anti-DDoS)';
+            message = untilLabel
+                ? `Pelanggaran ke-1 batas CPU 700%. Server akan aktif kembali otomatis pada ${untilLabel} (15 menit).`
+                : 'Pelanggaran ke-1 batas CPU 700%. Server disuspend sementara selama 15 menit.';
+        } else if (model.suspendedReason === 'cpu_sp2') {
+            title = 'Server Disuspend (SP2 Anti-DDoS)';
+            message = untilLabel
+                ? `Pelanggaran ke-2 batas CPU 700%. Server akan aktif kembali otomatis pada ${untilLabel} (1 jam). Pelanggaran berikutnya (SP3) menghapus server dan akun permanen.`
+                : 'Pelanggaran ke-2 batas CPU 700%. Server disuspend selama 1 jam. Pelanggaran berikutnya (SP3) menghapus server dan akun permanen.';
+        }
+    }
 
     return <ScreenBlock title={title} image={image} message={message} className={className} />;
 }

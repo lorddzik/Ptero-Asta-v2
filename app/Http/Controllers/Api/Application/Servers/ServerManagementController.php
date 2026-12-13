@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pterodactyl\Http\Controllers\Api\Application\Servers;
 
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Knuckles\Scribe\Attributes\Endpoint;
 use Knuckles\Scribe\Attributes\Group;
 use Knuckles\Scribe\Attributes\Response as ScribeResponse;
@@ -14,6 +15,7 @@ use Pterodactyl\Contracts\Servers\TogglesServerSuspension;
 use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Http\Controllers\Api\Application\ApplicationApiController;
 use Pterodactyl\Http\Requests\Api\Application\Servers\ServerWriteRequest;
+use Pterodactyl\Http\Resources\Api\Application\ServerResource;
 use Pterodactyl\Models\Server;
 use Throwable;
 
@@ -52,9 +54,60 @@ class ServerManagementController extends ApplicationApiController
     #[ScribeResponse(self::DAEMON_CONNECTION_ERROR, status: 504, description: 'Wings could not be reached while syncing suspension state.')]
     public function suspend(ServerWriteRequest $request, TogglesServerSuspension $suspension, Server $server): Response
     {
+        $validated = $request->validate([
+            'reason' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'suspend_until' => ['sometimes', 'nullable', 'date'],
+        ]);
+
         $suspension->toggle($server);
 
+        $metadata = [];
+        if (array_key_exists('reason', $validated)) {
+            $metadata['suspended_reason'] = $validated['reason'];
+        }
+        if (array_key_exists('suspend_until', $validated)) {
+            $metadata['suspend_until'] = $validated['suspend_until'] ? Carbon::parse((string) $validated['suspend_until']) : null;
+        }
+        if ($metadata !== []) {
+            $server->update($metadata);
+        }
+
         return $this->returnNoContent();
+    }
+
+    /**
+     * Update or extend a server's expiration timestamp and suspend metadata.
+     */
+    #[Endpoint('Update server expiry', 'Sets or extends the expiration date and suspend metadata for a server.')]
+    public function expiry(ServerWriteRequest $request, Server $server): ServerResource
+    {
+        $validated = $request->validate([
+            'expires_at' => ['sometimes', 'nullable', 'date'],
+            'add_days' => ['sometimes', 'integer', 'min:1', 'max:3650'],
+            'suspended_reason' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'suspend_until' => ['sometimes', 'nullable', 'date'],
+        ]);
+
+        $updates = [];
+        if (array_key_exists('expires_at', $validated)) {
+            $updates['expires_at'] = $validated['expires_at'] ? Carbon::parse((string) $validated['expires_at']) : null;
+        } elseif (isset($validated['add_days'])) {
+            $base = ($server->expires_at && $server->expires_at->isFuture()) ? $server->expires_at->copy() : now();
+            $updates['expires_at'] = $base->addDays((int) $validated['add_days']);
+        }
+
+        if (array_key_exists('suspended_reason', $validated)) {
+            $updates['suspended_reason'] = $validated['suspended_reason'];
+        }
+        if (array_key_exists('suspend_until', $validated)) {
+            $updates['suspend_until'] = $validated['suspend_until'] ? Carbon::parse((string) $validated['suspend_until']) : null;
+        }
+
+        if ($updates !== []) {
+            $server->update($updates);
+        }
+
+        return ServerResource::make($server->fresh())->withExtensionFields();
     }
 
     /**

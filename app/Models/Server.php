@@ -86,6 +86,8 @@ class Server extends Model implements Identifiable
             'backup_limit' => 'integer',
             'deleted_at' => 'datetime',
             'installed_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'suspend_until' => 'datetime',
         ];
     }
 

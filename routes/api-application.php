@@ -125,6 +125,7 @@ Route::group(['prefix' => '/servers'], function (): void {
     Route::patch('/{server:id}/details', [ServerDetailsController::class, 'details'])->name('api.application.servers.details');
     Route::patch('/{server:id}/build', [ServerDetailsController::class, 'build'])->name('api.application.servers.build');
     Route::patch('/{server:id}/startup', [StartupController::class, 'index'])->name('api.application.servers.startup');
+    Route::patch('/{server:id}/expiry', [ServerManagementController::class, 'expiry'])->name('api.application.servers.expiry');
 
     Route::post('/', [ServerController::class, 'store']);
     Route::post('/{server:id}/suspend', [ServerManagementController::class, 'suspend'])->name('api.application.servers.suspend');

@@ -30,13 +30,24 @@ final readonly class ToggleServerSuspension implements TogglesServerSuspension
 
         // A transfer can race with Wings state synchronization, so reject it first.
         throw_if($server->transfer !== null, ConflictHttpException::class, 'Cannot toggle suspension status on a server that is currently being transferred.');
-        $server->update(['status' => $isSuspending ? Server::STATUS_SUSPENDED : null]);
+        $previousReason = $server->suspended_reason;
+        $previousUntil = $server->suspend_until;
+        $updatePayload = ['status' => $isSuspending ? Server::STATUS_SUSPENDED : null];
+        if (! $isSuspending) {
+            $updatePayload['suspended_reason'] = null;
+            $updatePayload['suspend_until'] = null;
+        }
+        $server->update($updatePayload);
 
         try {
             Daemon::server($server)->sync();
         } catch (Exception $exception) {
             // Restore the Panel state if Wings could not accept the update.
-            $server->update(['status' => $isSuspending ? null : Server::STATUS_SUSPENDED]);
+            $server->update([
+                'status' => $isSuspending ? null : Server::STATUS_SUSPENDED,
+                'suspended_reason' => $previousReason,
+                'suspend_until' => $previousUntil,
+            ]);
             throw $exception;
         }
 
