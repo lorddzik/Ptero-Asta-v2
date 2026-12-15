@@ -256,7 +256,7 @@
     --terminal-ansi-cyan: #2ddafd;
     --terminal-ansi-white: #d0d0d0;
 
-    --terminal-ansi-bright-black: rgba(255, 255, 255, 0.2);
+    --terminal-ansi-bright-black: #6e7681;
     --terminal-ansi-bright-red: #ff5370;
     --terminal-ansi-bright-green: #c3e88d;
     --terminal-ansi-bright-yellow: #ffcb6b;
@@ -289,32 +289,6 @@
 body {
     position: relative;
     min-height: 100vh;
-}
-
-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(240, 244, 248, 0.75) 0%, rgba(240, 244, 248, 0.90) 55%, #f0f4f8 92%),
-        url('/assets/astabrand.png');
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: cover, cover;
-}
-
-.dark body::before {
-    background-image:
-        radial-gradient(circle at 50% 50%, rgba(13, 17, 23, 0.58) 0%, rgba(13, 17, 23, 0.82) 55%, #0d1117 92%),
-        url('/assets/astabrand.png');
-}
-
-#app {
-    position: relative;
-    z-index: 1;
-    isolation: isolate;
 }
 
 @media (prefers-reduced-motion: reduce) {

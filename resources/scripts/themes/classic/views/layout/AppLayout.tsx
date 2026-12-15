@@ -3,7 +3,7 @@ import { Avatar, DropdownMenu, Icon, PanelLink, SpinnerOverlay, Tooltip } from '
 import { Main, Slot, View, type AppLayoutLink, type AppLayoutModel, type ViewProps } from '@/sdk/theme';
 
 const navItemClass = [
-    'flex h-full shrink-0 items-center px-3 sm:px-5 no-underline text-muted-foreground font-bold cursor-pointer',
+    'flex h-full shrink-0 items-center px-2.5 sm:px-4 no-underline text-muted-foreground font-bold cursor-pointer',
     'transition-[background-color,color,box-shadow] duration-100 hover:bg-muted hover:text-foreground',
     'data-[status=active]:bg-primary data-[status=active]:text-primary-foreground data-[status=active]:shadow-[inset_0_-3px_0_#000]',
 ].join(' ');
@@ -57,13 +57,13 @@ function NavigationBar({ model }: { model: AppLayoutModel }) {
         <div className='sticky top-0 z-40 w-full bg-card border-b-2 border-black shadow-[0_4px_0_#000] overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden'>
             <SpinnerOverlay visible={model.signingOut} />
             <div className='mx-auto flex h-14 w-full max-w-panel items-center'>
-                <div id='logo' className='flex-1 min-w-0'>
+                <div id='logo' className='flex-1 min-w-0 overflow-hidden'>
                     <PanelLink
                         destination={{ to: '/' }}
-                        className='inline-flex items-center gap-3 truncate text-lg sm:text-xl font-header font-black uppercase tracking-wider px-4 no-underline text-foreground hover:text-accent transition-colors duration-100'
+                        className='inline-flex max-w-full items-center gap-2 sm:gap-3 text-base sm:text-xl font-header font-black uppercase tracking-wide px-3 sm:px-4 no-underline text-foreground hover:text-accent transition-colors duration-100'
                     >
                         {model.brand.logoUrl ? (
-                            <img src={model.brand.logoUrl} alt={model.brand.name} className='h-8 w-auto' />
+                            <img src={model.brand.logoUrl} alt={model.brand.name} className='h-8 w-auto shrink-0' />
                         ) : (
                             <>
                                 <img
@@ -71,10 +71,10 @@ function NavigationBar({ model }: { model: AppLayoutModel }) {
                                     alt='Asta'
                                     width={32}
                                     height={32}
-                                    className='w-8 h-8 rounded-full object-cover border-2 border-black shadow-[2px_2px_0_#000]'
+                                    className='w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full object-cover border-2 border-black shadow-[2px_2px_0_#000]'
                                     style={{ objectPosition: '50% 25%' }}
                                 />
-                                <span>{model.brand.name || 'Asta Panel'}</span>
+                                <span className='truncate'>{model.brand.name || 'Asta Panel'}</span>
                             </>
                         )}
                     </PanelLink>

@@ -67,7 +67,7 @@ const terminalProps: ITerminalOptions = {
     disableStdin: true,
     cursorStyle: 'underline',
     cursorBlink: false,
-    allowTransparency: true,
+    allowTransparency: false,
     rows: 30,
     // Ghostty eases wheel scrolls toward a target it doesn't move when output arrives, so on a busy
     // console each new line dragged the view forward and swallowed most of the scroll.

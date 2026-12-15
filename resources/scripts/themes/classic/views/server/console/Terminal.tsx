@@ -7,13 +7,13 @@ const terminalContainerClass =
     'relative min-h-[16rem] flex-1 overflow-hidden rounded-t-sm bg-terminal px-2 pt-2 pb-0 font-mono text-sm caret-transparent';
 
 const commandInputClass = [
-    'peer relative w-full rounded-b-sm bg-terminal px-2 py-2 pr-4 pl-10 font-mono text-sm text-foreground',
-    'border-0 border-b-2 border-transparent transition-colors duration-100',
-    'outline-hidden focus:ring-0 focus-visible:outline-hidden active:border-accent focus:border-accent',
+    'peer relative w-full rounded-b-sm bg-terminal px-2 py-2.5 pr-4 pl-10 font-mono text-sm text-terminal-foreground placeholder:text-terminal-foreground/60',
+    'border-0 border-t border-white/15 border-b-2 border-b-transparent transition-colors duration-100',
+    'outline-hidden focus:ring-0 focus-visible:outline-hidden active:border-b-accent focus:border-b-accent',
 ].join(' ');
 
 const commandIconClass =
-    'absolute left-0 top-0 z-10 flex h-full select-none items-center px-3 text-foreground transition-colors duration-100 peer-focus:text-foreground peer-focus:animate-pulse';
+    'absolute left-0 top-0 z-10 flex h-full select-none items-center px-3 text-terminal-foreground/70 transition-colors duration-100 peer-focus:text-terminal-foreground peer-focus:animate-pulse';
 
 function onCommandKey(command: ServerConsoleCommand, event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowUp') {
@@ -40,7 +40,7 @@ export default function Terminal({ model, className }: ViewProps<'server.termina
             {model.failed && (
                 <div
                     role='alert'
-                    className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-sm bg-terminal p-4 text-center text-sm text-foreground'
+                    className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-sm bg-terminal p-4 text-center text-sm text-terminal-foreground'
                 >
                     <p>The console could not be loaded.</p>
                     <Button.Text size='small' onClick={model.retry}>
