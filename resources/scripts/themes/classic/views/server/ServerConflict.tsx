@@ -1,5 +1,7 @@
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import { ScreenBlock, screenImages } from '@/sdk';
 import type { ServerConflict as Conflict, ViewProps } from '@/sdk/theme';
+import { buildAstaRenewServerUrl } from '../shared/astaStore';
 
 const notices = {
     installing: {
@@ -40,7 +42,7 @@ export default function ServerConflict({ model, className }: ViewProps<'server.c
         if (model.suspendedReason === 'expired') {
             title = 'Masa Aktif Server Habis';
             message =
-                'Server otomatis disuspend karena masa aktif 30 hari telah berakhir. Segera perpanjang melalui Bot / Web Asta dalam 3 hari sebelum server terhapus permanen.';
+                'Server otomatis dijeda karena masa aktif 30 hari telah berakhir. Segera perpanjang melalui ASTA CLOUD dalam 3 hari sebelum server terhapus permanen.';
         } else if (model.suspendedReason === 'cpu_sp1') {
             title = 'Server Disuspend (SP1 Anti-DDoS)';
             message = untilLabel
@@ -54,5 +56,36 @@ export default function ServerConflict({ model, className }: ViewProps<'server.c
         }
     }
 
-    return <ScreenBlock title={title} image={image} message={message} className={className} />;
+    const showRenewCta =
+        model.kind === 'suspended' && (!model.suspendedReason || model.suspendedReason === 'expired');
+
+    if (!showRenewCta) {
+        return <ScreenBlock title={title} image={image} message={message} className={className} />;
+    }
+
+    const renewUrl = buildAstaRenewServerUrl(model.username, model.serverName);
+
+    return (
+        <div className={className}>
+            <ScreenBlock title={title} image={image} message={message} />
+            <div className='mx-auto -mt-2 mb-8 flex max-w-xl flex-col sm:flex-row items-center justify-between gap-3 rounded border border-border bg-card px-5 py-3.5 text-card-foreground'>
+                <div className='min-w-0 text-center sm:text-left'>
+                    <p className='text-sm font-semibold text-foreground'>Ingin mengaktifkan kembali server ini?</p>
+                    <p className='text-xs text-muted-foreground mt-0.5'>
+                        Perpanjang masa aktif (+30 hari) otomatis via QRIS di ASTA CLOUD.
+                    </p>
+                </div>
+                <a
+                    href={renewUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='inline-flex shrink-0 items-center justify-center gap-1.5 rounded border border-border bg-primary px-4 py-2 text-xs font-bold text-primary-foreground no-underline transition-opacity hover:opacity-90'
+                >
+                    <RefreshCw className='size-3.5' />
+                    <span>Perpanjang (+30 Hari)</span>
+                    <ExternalLink className='size-3' />
+                </a>
+            </div>
+        </div>
+    );
 }

@@ -71,6 +71,7 @@ export interface ServerListModel {
     readonly loading: boolean;
     readonly pagination: ServerListPagination | null;
     readonly scope: DashboardScope;
+    readonly username?: string | null;
     readonly canViewOthers: boolean;
     readonly canCreateServers: boolean;
     readonly actions: {

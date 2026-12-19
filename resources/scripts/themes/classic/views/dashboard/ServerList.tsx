@@ -1,4 +1,4 @@
-import { Server as ServerIcon } from 'lucide-react';
+import { ExternalLink, Plus, Server as ServerIcon } from 'lucide-react';
 import {
     cn,
     Empty,
@@ -15,6 +15,7 @@ import {
     Switch,
 } from '@/sdk';
 import { Slot, View, type ServerListItem, type ServerListModel, type UiTone, type ViewProps } from '@/sdk/theme';
+import { buildAstaAddServerUrl } from '../shared/astaStore';
 
 /** Running is good, starting and stopping are on their way, and anything else is down. */
 function status({ state }: ServerListItem): UiTone {
@@ -91,6 +92,26 @@ export default function ServerList({ model, className }: ViewProps<'dashboard.se
                     )
                 }
             />
+            {!others && !model.loading && (
+                <div className='mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded border border-border bg-card px-4 py-3 text-card-foreground'>
+                    <div className='min-w-0'>
+                        <p className='text-sm font-semibold text-foreground'>Butuh server tambahan untuk akun ini?</p>
+                        <p className='text-xs text-muted-foreground mt-0.5'>
+                            Tambah server baru langsung ke akun panel Anda via QRIS di ASTA CLOUD.
+                        </p>
+                    </div>
+                    <a
+                        href={buildAstaAddServerUrl(model.username)}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='inline-flex shrink-0 items-center justify-center gap-1.5 rounded border border-border bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground no-underline transition-opacity hover:opacity-90'
+                    >
+                        <Plus className='size-3.5' />
+                        <span>Tambah Server</span>
+                        <ExternalLink className='size-3' />
+                    </a>
+                </div>
+            )}
             <Slot name='dashboard.before' />
             {pagination ? (
                 <Pagination

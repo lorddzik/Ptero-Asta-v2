@@ -1,5 +1,7 @@
+import { ExternalLink } from 'lucide-react';
 import { Button, PanelLink } from '@/sdk';
 import { Slot, type ViewProps } from '@/sdk/theme';
+import { buildAstaBuyPanelUrl } from '../shared/astaStore';
 import { TextField } from '../shared/fields';
 import AuthCard, { authLinkClass } from './AuthCard';
 
@@ -23,6 +25,23 @@ export default function LoginPage({ model, className }: ViewProps<'page.auth.log
                 <PanelLink destination={model.forgotPassword} className={authLinkClass}>
                     Forgot password?
                 </PanelLink>
+            </div>
+            <div className='mt-5 pt-4 border-t border-muted-foreground/25 flex flex-col sm:flex-row items-center justify-between gap-3'>
+                <div className='min-w-0 text-center sm:text-left'>
+                    <p className='text-xs font-semibold text-foreground'>Belum punya akun &amp; server?</p>
+                    <p className='text-xs text-muted-foreground mt-0.5'>
+                        Beli panel aktif otomatis via QRIS di ASTA CLOUD.
+                    </p>
+                </div>
+                <a
+                    href={buildAstaBuyPanelUrl()}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='inline-flex shrink-0 items-center gap-1.5 rounded border border-border bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground no-underline transition-opacity hover:opacity-90'
+                >
+                    <span>Beli Panel</span>
+                    <ExternalLink className='size-3.5' />
+                </a>
             </div>
         </AuthCard>
     );

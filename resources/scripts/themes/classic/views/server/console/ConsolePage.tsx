@@ -1,5 +1,7 @@
-import { Alert, ServerContentBlock } from '@/sdk';
+import { ExternalLink, RefreshCw } from 'lucide-react';
+import { Alert, cn, ServerContentBlock } from '@/sdk';
 import { Slot, View, type ServerConsoleModel, type ViewProps } from '@/sdk/theme';
+import { buildAstaRenewServerUrl } from '../../shared/astaStore';
 import ServerExpiryBadge, { formatRemainingDuration } from '../ServerExpiryBadge';
 
 const notices = {
@@ -9,7 +11,15 @@ const notices = {
 } satisfies Record<NonNullable<ServerConsoleModel['notice']>, string>;
 
 export default function ConsolePage({ model, active, className }: ViewProps<'page.server.console'>) {
-    const expiryInfo = model.server.expires_at ? formatRemainingDuration(model.server.expires_at, Date.now()) : null;
+    const expiresAt = model.server.attributes.expires_at ?? model.server.expires_at ?? null;
+    const expiryInfo = expiresAt ? formatRemainingDuration(expiresAt, Date.now()) : null;
+    const renewUrl = buildAstaRenewServerUrl(model.username, model.name);
+
+    const ctaToneClass = expiryInfo?.expired
+        ? 'border-destructive/60 bg-destructive/15 text-foreground'
+        : expiryInfo?.warning
+          ? 'border-caution/60 bg-warning/15 text-foreground'
+          : 'border-border bg-card text-card-foreground';
 
     return (
         <ServerContentBlock title={active ? 'Console' : undefined} className={className}>
@@ -18,13 +28,45 @@ export default function ConsolePage({ model, active, className }: ViewProps<'pag
                     {notices[model.notice]}
                 </Alert>
             )}
-            {expiryInfo && expiryInfo.warning && (
-                <Alert type={expiryInfo.expired ? 'danger' : 'warning'} className='mb-4'>
-                    {expiryInfo.expired
-                        ? 'Masa aktif server telah habis. Segera perpanjang melalui Bot / Web Asta sebelum server disuspend dan dihapus permanen.'
-                        : `Masa aktif server tinggal ${expiryInfo.label}. Segera perpanjang (+30 hari) melalui Bot / Web Asta agar layanan tidak terhenti.`}
-                </Alert>
-            )}
+            <div
+                className={cn(
+                    'mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded border px-4 py-2.5',
+                    ctaToneClass
+                )}
+            >
+                <div className='min-w-0 text-xs sm:text-sm'>
+                    {expiryInfo?.expired ? (
+                        <span className='font-semibold'>
+                            Masa aktif server telah habis. Segera perpanjang (+30 hari) di ASTA CLOUD sebelum server
+                            dihapus permanen.
+                        </span>
+                    ) : expiryInfo?.warning ? (
+                        <span className='font-semibold'>
+                            Masa aktif server tinggal {expiryInfo.label}. Perpanjang (+30 hari) sekarang agar layanan
+                            tidak terjeda.
+                        </span>
+                    ) : (
+                        <span>
+                            <span className='font-semibold text-foreground'>Perpanjang masa aktif server ini?</span>{' '}
+                            <span className='text-muted-foreground'>
+                                {expiryInfo
+                                    ? `Sisa aktif saat ini ${expiryInfo.label}. Tambah +30 hari kapan saja via QRIS.`
+                                    : 'Tambah masa aktif +30 hari otomatis via QRIS di ASTA CLOUD.'}
+                            </span>
+                        </span>
+                    )}
+                </div>
+                <a
+                    href={renewUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='inline-flex shrink-0 items-center justify-center gap-1.5 rounded border border-border bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground no-underline transition-opacity hover:opacity-90'
+                >
+                    <RefreshCw className='size-3.5' />
+                    <span>Perpanjang (+30 Hari)</span>
+                    <ExternalLink className='size-3' />
+                </a>
+            </div>
             <Slot name='server.console.before' data={model.server} />
             <div className='grid grid-cols-4 gap-4 mb-4'>
                 <div className='hidden sm:block sm:col-span-2 lg:col-span-3 pr-4'>
@@ -32,7 +74,7 @@ export default function ConsolePage({ model, active, className }: ViewProps<'pag
                         <h1 className='font-header font-medium text-2xl text-foreground leading-relaxed line-clamp-1'>
                             {model.name}
                         </h1>
-                        <ServerExpiryBadge expiresAt={model.server.expires_at} />
+                        <ServerExpiryBadge expiresAt={expiresAt} />
                     </div>
                     <p className='text-sm line-clamp-2'>{model.description}</p>
                 </div>

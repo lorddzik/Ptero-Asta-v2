@@ -59,9 +59,9 @@ export default function ServerExpiryBadge({ expiresAt, compact = false, classNam
 
     const { label, expired, warning } = formatRemainingDuration(expiresAt, nowMs);
     const toneClass = expired
-        ? 'border-red-600/60 bg-red-600/15 text-red-700 dark:border-red-400/60 dark:bg-red-500/15 dark:text-red-300'
+        ? 'border-destructive/60 bg-destructive/15 text-destructive'
         : warning
-          ? 'border-amber-600/60 bg-amber-500/15 text-amber-800 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-300'
+          ? 'border-caution/60 bg-warning/20 text-foreground'
           : 'border-border bg-card text-foreground';
 
     return (

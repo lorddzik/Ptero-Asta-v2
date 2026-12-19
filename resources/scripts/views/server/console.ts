@@ -1,4 +1,5 @@
 import { useMemo, type ComponentType } from 'react';
+import { useCurrentUser } from '@/api/account/queries';
 import type { Server } from '@/api/server/types';
 import { relationshipData } from '@/api/relationships';
 import { CHART_WINDOW_MS, type ServerGraphPoint, type ServerNetworkPoint } from '@/components/server/console/chart';
@@ -26,6 +27,7 @@ export type { ServerGraphPoint, ServerNetworkPoint, ServerRunState, ServerStatMe
 export interface ServerConsoleModel {
     readonly name: string;
     readonly description: string | null;
+    readonly username?: string | null;
     /** Why most actions are unavailable right now, shown above the console. */
     readonly notice: 'maintenance' | 'installing' | 'transferring' | null;
     /** The server as the API returns it, which the console slots receive. */
@@ -148,16 +150,18 @@ function consoleNotice({ attributes }: Server): ServerConsoleModel['notice'] {
 
 function useServerConsoleModel(): ServerConsoleModel {
     const server = useLoadedServer();
+    const { username } = useCurrentUser();
 
     return useMemo(
         () => ({
             name: server.attributes.name,
             description: server.attributes.description,
+            username,
             notice: consoleNotice(server),
             server,
             features: featureViews(server.attributes.egg_features ?? []),
         }),
-        [server]
+        [server, username]
     );
 }
 

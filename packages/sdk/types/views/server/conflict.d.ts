@@ -3,6 +3,11 @@ import { type ServerConflict } from "./state.js";
 export interface ServerConflictModel {
     /** Why the server's pages are unavailable, or null while they are available. */
     readonly kind: ServerConflict | null;
+    readonly suspendedReason?: string | null;
+    readonly suspendUntil?: string | null;
+    readonly expiresAt?: string | null;
+    readonly username?: string | null;
+    readonly serverName?: string | null;
 }
 declare module '../registry' {
     interface ViewModels {

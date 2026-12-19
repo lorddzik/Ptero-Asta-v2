@@ -207,6 +207,7 @@ quick_update() {
   git config --global --add safe.directory "$PANEL_DIR" >/dev/null 2>&1 || true
   php artisan down >/dev/null 2>&1 || true
   log_info "Menarik pembaruan terbaru dari ${REPO_BRANCH}..."
+  git checkout -- packages/sdk public/assets >/dev/null 2>&1 || true
   git fetch origin "$REPO_BRANCH"
   git pull origin "$REPO_BRANCH"
 

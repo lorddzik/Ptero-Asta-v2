@@ -92,6 +92,7 @@ export interface ServerListModel {
     readonly loading: boolean;
     readonly pagination: ServerListPagination | null;
     readonly scope: DashboardScope;
+    readonly username?: string | null;
     readonly canViewOthers: boolean;
     readonly canCreateServers: boolean;
     readonly actions: {
@@ -119,10 +120,15 @@ declare module './registry' {
 
 function useServerListQuery() {
     const { page, type } = useDashboardSearch();
-    const { rootAdmin } = useCurrentUser();
+    const { rootAdmin, username } = useCurrentUser();
     const scope: DashboardScope = rootAdmin && type === 'admin' ? 'others' : 'mine';
 
-    return { query: useAccountServers({ page, type: scope === 'others' ? 'admin' : undefined }), scope, rootAdmin };
+    return {
+        query: useAccountServers({ page, type: scope === 'others' ? 'admin' : undefined }),
+        scope,
+        rootAdmin,
+        username,
+    };
 }
 
 const useDashboardModel = () => pageStatus(useServerListQuery().query);
@@ -243,7 +249,7 @@ const countPower = (items: readonly ServerListItem[], power: ServerRunState): nu
 
 function useServerListModel(): ServerListModel {
     const navigate = useNavigate();
-    const { query, scope, rootAdmin } = useServerListQuery();
+    const { query, scope, rootAdmin, username } = useServerListQuery();
     const servers = query.data;
     const power = usePowerSender();
     // The same cache entries as the cards' own queries, so a card and its row never poll twice.
@@ -288,6 +294,7 @@ function useServerListModel(): ServerListModel {
                   }
                 : null,
             scope,
+            username,
             canViewOthers: rootAdmin,
             canCreateServers: rootAdmin,
             actions: {
@@ -307,7 +314,7 @@ function useServerListModel(): ServerListModel {
                     }),
             },
         };
-    }, [servers, usage, power, scope, rootAdmin, type, navigate]);
+    }, [servers, usage, power, scope, rootAdmin, username, type, navigate]);
 }
 
 function useServerCardModel({ server }: { readonly server: Server }): ServerCardModel {
@@ -374,6 +381,7 @@ const listFixture = (
         loading: false,
         pagination: { total: items.length, count: items.length, perPage: 50, currentPage: 1, totalPages: 1 },
         scope: 'mine',
+        username: 'astauser',
         canViewOthers: true,
         canCreateServers: true,
         actions: { setPage: noop, setScope: noop },
